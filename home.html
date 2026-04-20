@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brew & Beats Cafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #c94a1a;
+      --cream: #fdf3e7;
+      --navy: #2b2d42;
+      --dark: #0e0e0e;
+      --white: #f5f0eb;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--dark);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 3rem;
+      transition: background 0.4s, backdrop-filter 0.4s;
+    }
+
+    nav.scrolled {
+      background: rgba(14, 14, 14, 0.92);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-logo {
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.8rem;
+      color: var(--orange);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      transition: opacity 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover { opacity: 1; color: var(--orange); }
+
+    .nav-book {
+      background: transparent;
+      border: 1px solid var(--orange);
+      color: var(--orange);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.55rem 1.4rem;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s;
+      text-decoration: none;
+    }
+
+    .nav-book:hover { background: var(--orange); color: #fff; }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 26px; height: 2px;
+      background: var(--white);
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 14, 14, 0.97);
+      z-index: 99;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+
+    .mobile-menu.open { display: flex; }
+
+    .mobile-menu a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 1.5rem;
+      font-family: 'Cormorant Garamond', serif;
+      letter-spacing: 0.1em;
+      transition: color 0.2s;
+    }
+
+    .mobile-menu a:hover { color: var(--orange); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      height: 100svh;
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80') center/cover no-repeat;
+      filter: brightness(0.35);
+      transform: scale(1.05);
+      transition: transform 8s ease-out;
+    }
+
+    .hero-bg.loaded { transform: scale(1); }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.9s 0.3s, transform 0.9s 0.3s;
+    }
+
+    .hero-content.visible { opacity: 1; transform: translateY(0); }
+
+    .hero-script {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3.5rem, 9vw, 7rem);
+      color: var(--orange);
+      line-height: 1;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 300;
+      letter-spacing: 0.25em;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .hero-tagline {
+      margin-top: 0.8rem;
+      font-size: clamp(0.75rem, 2vw, 0.95rem);
+      letter-spacing: 0.18em;
+      color: var(--orange);
+      font-weight: 300;
+    }
+
+    .hero-cta {
+      margin-top: 2rem;
+      display: inline-block;
+      border: 1px solid var(--orange);
+      color: var(--orange);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.85rem 2.2rem;
+      text-decoration: none;
+      transition: background 0.3s, color 0.3s, transform 0.2s;
+    }
+
+    .hero-cta:hover { background: var(--orange); color: #fff; transform: translateY(-2px); }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0.5;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      animation: bounce 2s infinite;
+    }
+
+    .hero-scroll::after {
+      content: '';
+      width: 1px;
+      height: 40px;
+      background: var(--white);
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ── ABOUT SPLIT ── */
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 560px;
+    }
+
+    .about-text {
+      background: var(--cream);
+      color: var(--navy);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(3rem, 8vw, 6rem) clamp(2.5rem, 6vw, 5rem);
+      gap: 1.5rem;
+    }
+
+    .about-text p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+      line-height: 1.75;
+      font-weight: 400;
+      text-align: center;
+    }
+
+    .about-image {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-image img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+
+    .about-image:hover img { transform: scale(1.04); }
+
+    .about-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 55%);
+      display: flex;
+      align-items: flex-end;
+      padding: 2.5rem;
+    }
+
+    .about-overlay-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+      letter-spacing: 0.12em;
+      color: var(--cream);
+      font-weight: 300;
+      text-transform: uppercase;
+      line-height: 1.4;
+    }
+
+    /* ── MENU PREVIEW ── */
+    .section-header {
+      text-align: center;
+      padding: 5rem 2rem 3rem;
+    }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      color: var(--white);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1px;
+      background: #1a1a1a;
+      margin: 0 0 1px;
+    }
+
+    .menu-card {
+      background: #111;
+      padding: 2.8rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: background 0.3s;
+      cursor: default;
+    }
+
+    .menu-card:hover { background: #181818; }
+
+    .menu-card-icon {
+      font-size: 1.8rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .menu-card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--white);
+    }
+
+    .menu-card-desc {
+      font-size: 0.78rem;
+      color: rgba(245, 240, 235, 0.55);
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    .menu-card-price {
+      margin-top: auto;
+      padding-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--orange);
+      letter-spacing: 0.08em;
+    }
+
+    .menu-cta-wrap {
+      text-align: center;
+      padding: 2.5rem;
+    }
+
+    .btn-outline {
+      display: inline-block;
+      border: 1px solid rgba(245, 240, 235, 0.3);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.85rem 2.2rem;
+      text-decoration: none;
+      transition: border-color 0.3s, color 0.3s;
+    }
+
+    .btn-outline:hover { border-color: var(--orange); color: var(--orange); }
+
+    /* ── EVENTS ── */
+    .events {
+      background: var(--cream);
+      color: var(--navy);
+      padding: 5rem clamp(1.5rem, 6vw, 5rem);
+    }
+
+    .events .section-header { padding-top: 0; }
+    .events .section-title { color: var(--navy); }
+
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .event-card {
+      border-top: 1px solid rgba(43,45,66,0.2);
+      padding-top: 1.5rem;
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+    }
+
+    .event-date {
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    .event-date-day {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      line-height: 1;
+      font-weight: 300;
+      color: var(--orange);
+    }
+
+    .event-date-month {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--navy);
+      opacity: 0.6;
+    }
+
+    .event-info { flex: 1; }
+
+    .event-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .event-detail {
+      font-size: 0.75rem;
+      opacity: 0.6;
+      letter-spacing: 0.05em;
+      line-height: 1.6;
+    }
+
+    .event-tag {
+      display: inline-block;
+      margin-top: 0.5rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--orange);
+      border: 1px solid var(--orange);
+      padding: 0.2rem 0.5rem;
+    }
+
+    /* ── QUOTE BAND ── */
+    .quote-band {
+      background: var(--orange);
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+
+    .quote-band blockquote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.5rem, 4vw, 2.5rem);
+      font-style: italic;
+      color: #fff;
+      font-weight: 300;
+      max-width: 700px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #080808;
+      padding: 4rem clamp(1.5rem, 6vw, 5rem) 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 3rem;
+    }
+
+    .footer-brand .nav-logo { font-size: 2rem; display: inline-block; margin-bottom: 0.8rem; }
+
+    .footer-brand p {
+      font-size: 0.78rem;
+      opacity: 0.45;
+      line-height: 1.8;
+      max-width: 220px;
+    }
+
+    .footer-col h4 {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1.2rem;
+    }
+
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+
+    .footer-col ul li a, .footer-col ul li {
+      font-size: 0.8rem;
+      color: var(--white);
+      opacity: 0.5;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+
+    .footer-col ul li a:hover { opacity: 1; color: var(--orange); }
+
+    .footer-bottom {
+      grid-column: 1 / -1;
+      border-top: 1px solid #1f1f1f;
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-bottom p { font-size: 0.7rem; opacity: 0.3; letter-spacing: 0.05em; }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links, .nav-book { display: none; }
+      .hamburger { display: flex; }
+
+      .about { grid-template-columns: 1fr; }
+      .about-image { min-height: 320px; }
+
+      footer { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      footer { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav id="navbar">
+    <a href="home.html" class="nav-logo">Brew & Beats</a>
+    <ul class="nav-links">
+      <li><a href="home.html" class="active">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="calendar.html">Events</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="delivery.html">Delivery</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <a href="reservation.html" class="nav-book">Reserve</a>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="home.html" class="mobile-link">Home</a>
+    <a href="menu.html" class="mobile-link">Menu</a>
+    <a href="calendar.html" class="mobile-link">Events</a>
+    <a href="about.html" class="mobile-link">About</a>
+    <a href="delivery.html" class="mobile-link">Delivery</a>
+    <a href="contact.html" class="mobile-link">Contact</a>
+    <a href="reservation.html" class="mobile-link" style="color:var(--orange)">Reserve a Table</a>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-content" id="heroContent">
+      <div class="hero-script">Brew &amp; Beats</div>
+      <div class="hero-title">CAFE</div>
+      <p class="hero-tagline">Feel the beat, savour the moment.</p>
+      <a href="reservation.html" class="hero-cta">Book a table</a>
+    </div>
+    <div class="hero-scroll">Scroll</div>
+  </section>
+
+  <!-- ABOUT SPLIT -->
+  <section class="about">
+    <div class="about-text reveal">
+      <p>Born from late-night jam sessions and shared cups, Brew &amp; Beats Café is where good coffee meets good music.</p>
+      <p>We serve handcrafted brews, homemade bites, and live music — because we believe every sip deserves a soundtrack.</p>
+    </div>
+    <div class="about-image reveal">
+      <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=900&q=80" alt="Coffee and croissant" loading="lazy" />
+      <div class="about-overlay">
+        <div class="about-overlay-text">A love letter to<br/>coffee and sound</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU PREVIEW -->
+  <section>
+    <div class="section-header reveal">
+      <span class="section-label">Our Offerings</span>
+      <h2 class="section-title">Crafted with care</h2>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card reveal">
+        <div class="menu-card-icon">☕</div>
+        <div class="menu-card-name">Signature Espresso</div>
+        <div class="menu-card-desc">Our house blend — rich, velvety, with notes of dark chocolate and a whisper of citrus.</div>
+        <div class="menu-card-price">From $300</div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-icon">🥐</div>
+        <div class="menu-card-name">Almond Croissant</div>
+        <div class="menu-card-desc">Buttery, flaky layers filled with homemade almond cream. Baked fresh every morning.</div>
+        <div class="menu-card-price">$380</div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-icon">🍵</div>
+        <div class="menu-card-name">Matcha Latte</div>
+        <div class="menu-card-desc">Ceremonial grade matcha whisked to perfection, topped with silky steamed oat milk.</div>
+        <div class="menu-card-price">$450</div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-icon">🎵</div>
+        <div class="menu-card-name">Beats Blend Cold Brew</div>
+        <div class="menu-card-desc">12-hour slow-steeped cold brew. Smooth, bold, best enjoyed with the music turned up.</div>
+        <div class="menu-card-price">$480</div>
+      </div>
+    </div>
+    <div class="menu-cta-wrap reveal">
+      <a href="menu.html" class="btn-outline">View full menu</a>
+    </div>
+  </section>
+
+  <!-- EVENTS -->
+  <section class="events">
+    <div class="section-header">
+      <span class="section-label">Live &amp; Loud</span>
+      <h2 class="section-title">Upcoming Events</h2>
+    </div>
+    <div class="events-grid" id="eventsGrid">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+  <!-- QUOTE BAND -->
+  <div class="quote-band reveal">
+    <blockquote>"The best conversations happen over coffee and the right song."</blockquote>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">
+      <a href="home.html" class="nav-logo">Brew &amp; Beats</a>
+      <p>Where every cup tells a story and every song stays with you.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigate</h4>
+      <ul>
+        <li><a href="home.html">Home</a></li>
+        <li><a href="menu.html">Menu</a></li>
+        <li><a href="calendar.html">Events</a></li>
+        <li><a href="reservation.html">Reserve</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Hours</h4>
+      <ul>
+        <li>Mon – Fri: 7am – 10pm</li>
+        <li>Saturday: 8am – 11pm</li>
+        <li>Sunday: 9am – 9pm</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Find Us</h4>
+      <ul>
+        <li>14 Harmony Lane</li>
+        <li>Nagercoil, India</li>
+        <li><a href="mailto:hello@brewandbeats.co">hello@brewandbeats.co</a></li>
+      </ul>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Brew &amp; Beats Cafe. All rights reserved.</p>
+      <p>Crafted with ♥ and espresso</p>
+    </div>
+  </footer>
+
+  <script>
+    // ── Navbar scroll effect ──
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // ── Hero entrance animation ──
+    const heroBg = document.getElementById('heroBg');
+    const heroContent = document.getElementById('heroContent');
+    window.addEventListener('load', () => {
+      heroBg.classList.add('loaded');
+      setTimeout(() => heroContent.classList.add('visible'), 200);
+    });
+
+    // ── Hamburger / mobile menu ──
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    hamburger.addEventListener('click', () => {
+      const isOpen = mobileMenu.classList.toggle('open');
+      hamburger.classList.toggle('open', isOpen);
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    });
+
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+        hamburger.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    });
+
+    // ── Scroll reveal ──
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // ── Events data ──
+    const events = [
+      { day: '14', month: 'Mar', title: 'Jazz & Java Night', detail: 'Friday · 7:00 PM – 10:00 PM', tag: 'Live Jazz' },
+      { day: '21', month: 'Mar', title: 'Acoustic Sessions', detail: 'Friday · 6:30 PM – 9:30 PM', tag: 'Acoustic' },
+      { day: '28', month: 'Mar', title: 'Soul & Sip Evening', detail: 'Friday · 7:00 PM – 11:00 PM', tag: 'Soul / R&B' },
+      { day: '05', month: 'Apr', title: 'Open Mic Night', detail: 'Saturday · 6:00 PM – 10:00 PM', tag: 'Open Mic' },
+      { day: '12', month: 'Apr', title: 'Vinyl Listening Party', detail: 'Saturday · 4:00 PM – 8:00 PM', tag: 'DJ Set' },
+      { day: '19', month: 'Apr', title: 'Blues & Brews', detail: 'Saturday · 7:00 PM – 10:30 PM', tag: 'Blues' },
+    ];
+
+    const grid = document.getElementById('eventsGrid');
+    events.forEach(e => {
+      grid.innerHTML += `
+        <div class="event-card reveal">
+          <div class="event-date">
+            <div class="event-date-day">${e.day}</div>
+            <div class="event-date-month">${e.month}</div>
+          </div>
+          <div class="event-info">
+            <div class="event-title">${e.title}</div>
+            <div class="event-detail">${e.detail}</div>
+            <span class="event-tag">${e.tag}</span>
+          </div>
+        </div>`;
+    });
+
+    // Re-observe newly added reveal elements
+    document.querySelectorAll('.event-card.reveal').forEach(el => revealObserver.observe(el));
+
+    // ── Parallax hero bg on scroll ──
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (y < window.innerHeight) {
+        heroBg.style.transform = `scale(1) translateY(${y * 0.3}px)`;
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html>

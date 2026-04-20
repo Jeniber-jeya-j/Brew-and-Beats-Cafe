@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delivery — Brew & Beats Cafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --orange: #c94a1a; --cream: #fdf3e7; --navy: #2b2d42;
+      --dark: #0e0e0e; --white: #f5f0eb; --border: #1e1e1e; --card: #111;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Montserrat', sans-serif; background: var(--dark); color: var(--white); overflow-x: hidden; }
+
+    /* ── NAV ── */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 200; display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 3rem; background: rgba(14,14,14,.93); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+    .nav-logo { font-family: 'Great Vibes', cursive; font-size: 1.8rem; color: var(--orange); text-decoration: none; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--white); text-decoration: none; font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; opacity: .7; transition: opacity .2s, color .2s; }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--orange); }
+    .nav-book { background: transparent; border: 1px solid var(--orange); color: var(--orange); font-family: 'Montserrat', sans-serif; font-size: .72rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; padding: .5rem 1.2rem; text-decoration: none; transition: background .25s, color .25s; flex-shrink: 0; }
+    .nav-book:hover { background: var(--orange); color: #fff; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+    .hamburger span { display: block; width: 26px; height: 2px; background: var(--white); transition: transform .3s, opacity .3s; }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .mobile-menu { display: none; position: fixed; inset: 0; background: rgba(14,14,14,.97); z-index: 199; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { color: var(--white); text-decoration: none; font-size: 1.5rem; font-family: 'Cormorant Garamond', serif; letter-spacing: .1em; transition: color .2s; }
+    .mobile-menu a:hover { color: var(--orange); }
+
+    /* ── PAGE HERO ── */
+    .page-hero { padding: 140px 2rem 4rem; text-align: center; position: relative; overflow: hidden; }
+    .page-hero::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 700px; height: 700px; background: radial-gradient(circle, rgba(201,74,26,.09) 0%, transparent 70%); pointer-events: none; }
+    .page-hero-label { font-size: .68rem; letter-spacing: .3em; text-transform: uppercase; color: var(--orange); margin-bottom: 1rem; }
+    .page-hero-title { font-family: 'Great Vibes', cursive; font-size: clamp(3rem, 8vw, 5.5rem); color: var(--white); line-height: 1; }
+    .page-hero-sub { font-family: 'Cormorant Garamond', serif; font-size: clamp(.9rem, 2vw, 1.15rem); font-weight: 300; color: rgba(245,240,235,.5); margin-top: .8rem; letter-spacing: .1em; }
+
+    /* ── HOW IT WORKS ── */
+    .how-it-works { background: var(--cream); color: var(--navy); padding: 5rem clamp(1.5rem, 6vw, 5rem); }
+    .section-header { text-align: center; margin-bottom: 3.5rem; }
+    .section-label { display: inline-block; font-size: .68rem; letter-spacing: .28em; text-transform: uppercase; color: var(--orange); margin-bottom: .8rem; }
+    .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 300; letter-spacing: .06em; color: var(--navy); }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; }
+    .step-card { padding: 2.5rem 2rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: .8rem; border-right: 1px solid rgba(43,45,66,.1); position: relative; }
+    .step-card:last-child { border-right: none; }
+    .step-num { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; font-weight: 300; color: var(--orange); line-height: 1; opacity: .3; }
+    .step-icon { font-size: 1.8rem; margin-top: -.5rem; }
+    .step-title { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 600; color: var(--navy); }
+    .step-desc { font-size: .76rem; color: rgba(43,45,66,.6); line-height: 1.75; }
+    .step-arrow { position: absolute; right: -12px; top: 50%; transform: translateY(-50%); font-size: 1.2rem; color: var(--orange); opacity: .4; z-index: 1; }
+    .step-card:last-child .step-arrow { display: none; }
+
+    /* ── DELIVERY LAYOUT ── */
+    .delivery-wrap {
+      display: grid; grid-template-columns: 1fr 420px; gap: 0;
+      border-top: 1px solid var(--border); min-height: 70vh;
+      align-items: start;
+    }
+
+    /* ── MENU PANEL ── */
+    .menu-panel { padding: 2.5rem clamp(1.5rem, 4vw, 3rem); border-right: 1px solid var(--border); }
+
+    .postcode-bar {
+      display: flex; gap: 0; margin-bottom: 2rem;
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .postcode-input { flex: 1; background: #141414; border: none; color: var(--white); font-family: 'Montserrat', sans-serif; font-size: .85rem; padding: .85rem 1rem; outline: none; text-transform: uppercase; }
+    .postcode-input::placeholder { text-transform: none; color: rgba(245,240,235,.25); }
+    .postcode-btn { background: var(--orange); border: none; color: #fff; font-family: 'Montserrat', sans-serif; font-size: .72rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; padding: .85rem 1.4rem; cursor: pointer; transition: background .2s; white-space: nowrap; }
+    .postcode-btn:hover { background: #b03d12; }
+    .postcode-msg { font-size: .72rem; margin-bottom: 1.5rem; padding: .6rem .8rem; display: none; }
+    .postcode-msg.ok { display: block; background: rgba(74,158,110,.1); border: 1px solid rgba(74,158,110,.3); color: #7fcca3; }
+    .postcode-msg.fail { display: block; background: rgba(201,74,74,.1); border: 1px solid rgba(201,74,74,.3); color: #e07070; }
+
+    .cat-tabs { display: flex; gap: .3rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    .cat-tab { background: transparent; border: 1px solid var(--border); color: rgba(245,240,235,.5); font-family: 'Montserrat', sans-serif; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; padding: .45rem 1rem; cursor: pointer; transition: all .2s; }
+    .cat-tab:hover { border-color: rgba(245,240,235,.3); color: var(--white); }
+    .cat-tab.active { border-color: var(--orange); color: var(--orange); background: rgba(201,74,26,.07); }
+
+    .menu-section-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 400; margin-bottom: 1rem; padding-bottom: .6rem; border-bottom: 1px solid var(--border); color: var(--white); letter-spacing: .06em; }
+
+    .delivery-items { display: flex; flex-direction: column; gap: 1px; margin-bottom: 2rem; }
+
+    .delivery-item {
+      background: var(--card); display: flex; gap: 1rem; align-items: center;
+      padding: 1.1rem 1.2rem; transition: background .2s;
+    }
+    .delivery-item:hover { background: #161616; }
+    .di-info { flex: 1; }
+    .di-name { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 600; color: var(--white); }
+    .di-desc { font-size: .7rem; color: rgba(245,240,235,.38); margin-top: .15rem; line-height: 1.5; }
+    .di-price { font-size: .85rem; color: var(--orange); font-weight: 500; flex-shrink: 0; }
+    .di-add {
+      background: none; border: 1px solid var(--border); color: rgba(245,240,235,.5);
+      width: 30px; height: 30px; font-size: 1.1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: all .2s;
+    }
+    .di-add:hover { border-color: var(--orange); color: var(--orange); }
+    .di-add.in-cart { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+    /* ── ORDER PANEL ── */
+    .order-panel {
+      padding: 2rem 1.8rem;
+      position: sticky; top: 72px;
+      max-height: calc(100vh - 72px);
+      overflow-y: auto;
+      border-left: 1px solid var(--border);
+    }
+    .order-panel-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 400;
+      margin-bottom: 1.5rem; padding-bottom: .8rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .cart-count { font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; color: var(--orange); font-family: 'Montserrat', sans-serif; }
+
+    .cart-empty { text-align: center; padding: 3rem 1rem; opacity: .3; }
+    .cart-empty-icon { font-size: 2.5rem; margin-bottom: .8rem; }
+    .cart-empty-text { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; }
+
+    .cart-items { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1.5rem; }
+    .cart-item { display: flex; align-items: center; gap: .8rem; padding: .6rem 0; border-bottom: 1px solid var(--border); }
+    .ci-name { flex: 1; font-size: .8rem; font-weight: 500; }
+    .ci-qty { display: flex; align-items: center; gap: .3rem; }
+    .ci-qty-btn { background: none; border: 1px solid var(--border); color: var(--white); width: 22px; height: 22px; font-size: .9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: border-color .2s, color .2s; }
+    .ci-qty-btn:hover { border-color: var(--orange); color: var(--orange); }
+    .ci-qty-num { font-size: .8rem; min-width: 18px; text-align: center; }
+    .ci-price { font-size: .8rem; color: var(--orange); min-width: 42px; text-align: right; }
+
+    .order-totals { background: #141414; border: 1px solid var(--border); padding: 1.2rem; margin-bottom: 1.2rem; }
+    .ot-row { display: flex; justify-content: space-between; padding: .35rem 0; font-size: .78rem; }
+    .ot-row.total { border-top: 1px solid var(--border); margin-top: .4rem; padding-top: .7rem; font-weight: 600; }
+    .ot-row.total span:last-child { color: var(--orange); font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; }
+    .ot-row span:first-child { opacity: .5; }
+
+    /* delivery details form */
+    .delivery-form { display: flex; flex-direction: column; gap: .8rem; }
+    .df-label { font-size: .62rem; letter-spacing: .15em; text-transform: uppercase; opacity: .4; display: block; margin-bottom: .3rem; }
+    .df-input { background: #141414; border: 1px solid #2a2a2a; color: var(--white); font-family: 'Montserrat', sans-serif; font-size: .82rem; font-weight: 300; padding: .72rem .9rem; outline: none; width: 100%; transition: border-color .25s; }
+    .df-input::placeholder { color: rgba(245,240,235,.2); }
+    .df-input:focus { border-color: var(--orange); }
+    .df-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .df-group.error .df-input { border-color: #c94a4a; }
+    .df-error { font-size: .62rem; color: #e07070; display: none; }
+    .df-group.error .df-error { display: block; }
+
+    .time-select { background: #141414; border: 1px solid #2a2a2a; color: var(--white); font-family: 'Montserrat', sans-serif; font-size: .82rem; padding: .72rem .9rem; outline: none; width: 100%; cursor: pointer; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c94a1a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .9rem center; padding-right: 2.2rem; }
+    .time-select:focus { border-color: var(--orange); }
+    .time-select option { background: #1a1a1a; }
+
+    .order-btn { width: 100%; background: var(--orange); border: none; color: #fff; font-family: 'Montserrat', sans-serif; font-size: .78rem; font-weight: 500; letter-spacing: .15em; text-transform: uppercase; padding: 1.1rem; cursor: pointer; transition: background .25s; margin-top: .4rem; }
+    .order-btn:hover { background: #b03d12; }
+    .order-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+    .min-order-note { font-size: .65rem; opacity: .35; text-align: center; margin-top: .5rem; letter-spacing: .05em; }
+
+    /* order success */
+    .order-success { display: none; flex-direction: column; align-items: center; text-align: center; gap: 1rem; padding: 2rem 0; }
+    .order-success.show { display: flex; }
+    .os-icon { width: 56px; height: 56px; border: 1px solid var(--orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--orange); animation: pop .5s; }
+    @keyframes pop { from { transform: scale(.5); opacity: 0; } 80% { transform: scale(1.1); } to { transform: scale(1); opacity: 1; } }
+    .os-title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; }
+    .os-ref { font-size: .65rem; letter-spacing: .2em; text-transform: uppercase; color: var(--orange); }
+    .os-eta { font-size: .78rem; opacity: .5; line-height: 1.7; }
+
+    /* ── ZONES BAND ── */
+    .zones-band { background: var(--cream); color: var(--navy); padding: 4rem clamp(1.5rem, 6vw, 5rem); }
+    .zones-band .section-title { color: var(--navy); margin-bottom: 2.5rem; }
+    .zones-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; }
+    .zone-card { border: 1px solid rgba(43,45,66,.15); padding: 1.5rem; }
+    .zone-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; color: var(--navy); margin-bottom: .3rem; }
+    .zone-fee { font-size: .72rem; color: var(--orange); font-weight: 500; margin-bottom: .3rem; }
+    .zone-eta { font-size: .7rem; opacity: .5; }
+    .zone-free-note { font-size: .65rem; opacity: .4; margin-top: .2rem; }
+
+    /* ── FOOTER ── */
+    footer { background: #080808; padding: 4rem clamp(1.5rem, 6vw, 5rem) 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 3rem; border-top: 1px solid var(--border); }
+    .footer-brand .nav-logo { font-size: 2rem; display: inline-block; margin-bottom: .8rem; }
+    .footer-brand p { font-size: .78rem; opacity: .45; line-height: 1.8; max-width: 220px; }
+    .footer-col h4 { font-size: .65rem; letter-spacing: .2em; text-transform: uppercase; color: var(--orange); margin-bottom: 1.2rem; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+    .footer-col ul li a, .footer-col ul li { font-size: .8rem; color: var(--white); opacity: .5; text-decoration: none; transition: opacity .2s; }
+    .footer-col ul li a:hover { opacity: 1; color: var(--orange); }
+    .footer-bottom { grid-column: 1/-1; border-top: 1px solid #1f1f1f; padding-top: 1.5rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footer-bottom p { font-size: .7rem; opacity: .3; }
+
+    /* reveal */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* responsive */
+    @media (max-width: 960px) {
+      .delivery-wrap { grid-template-columns: 1fr; }
+      .order-panel { position: relative; top: 0; max-height: none; border-left: none; border-top: 1px solid var(--border); }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links, .nav-book { display: none; }
+      .hamburger { display: flex; }
+      .steps-grid { grid-template-columns: 1fr 1fr; }
+      .step-card { border-right: none; border-bottom: 1px solid rgba(43,45,66,.1); }
+      footer { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .df-row { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr; }
+      footer { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="home.html" class="nav-logo">Brew & Beats</a>
+  <ul class="nav-links">
+    <li><a href="home.html">Home</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="calendar.html">Events</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="delivery.html" class="active">Delivery</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="reservation.html" class="nav-book">Reserve</a>
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="home.html" class="mobile-link">Home</a>
+  <a href="menu.html" class="mobile-link">Menu</a>
+  <a href="calendar.html" class="mobile-link">Events</a>
+  <a href="about.html" class="mobile-link">About</a>
+  <a href="delivery.html" class="mobile-link">Delivery</a>
+  <a href="contact.html" class="mobile-link">Contact</a>
+  <a href="reservation.html" class="mobile-link" style="color:var(--orange)">Reserve a Table</a>
+</div>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="page-hero-label">Brew & Beats Cafe</div>
+  <h1 class="page-hero-title">Online Delivery</h1>
+  <p class="page-hero-sub">Your favourite brews and bites, delivered to your door.</p>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-it-works reveal">
+  <div class="section-header">
+    <span class="section-label">Simple as that</span>
+    <h2 class="section-title">How it works</h2>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon">📍</div>
+      <div class="step-title">Check your postcode</div>
+      <div class="step-desc">Enter your postcode to confirm we deliver to your area.</div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon">☕</div>
+      <div class="step-title">Build your order</div>
+      <div class="step-desc">Browse our menu and add your coffees, food, and sweet bites.</div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon">📝</div>
+      <div class="step-title">Add your details</div>
+      <div class="step-desc">Tell us where to deliver and your preferred delivery time.</div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-icon">🚲</div>
+      <div class="step-title">We deliver</div>
+      <div class="step-desc">Our couriers bring your order fresh and on time. Enjoy.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN DELIVERY LAYOUT -->
+<div class="delivery-wrap">
+
+  <!-- MENU PANEL -->
+  <div class="menu-panel">
+
+    <!-- Postcode check -->
+    <div class="postcode-bar">
+      <input class="postcode-input" id="postcodeInput" placeholder="Enter your postcode (e.g. EC1A 1BB)" maxlength="10" />
+      <button class="postcode-btn" id="postcodeBtn">Check</button>
+    </div>
+    <div class="postcode-msg" id="postcodeMsg"></div>
+
+    <!-- Category tabs -->
+    <div class="cat-tabs" id="catTabs">
+      <button class="cat-tab active" data-cat="all">All</button>
+      <button class="cat-tab" data-cat="coffee">Coffee</button>
+      <button class="cat-tab" data-cat="drinks">Drinks</button>
+      <button class="cat-tab" data-cat="food">Food</button>
+      <button class="cat-tab" data-cat="bites">Sweet Bites</button>
+      <button class="cat-tab" data-cat="bundles">Bundles</button>
+    </div>
+
+    <!-- Items list -->
+    <div id="deliveryMenuWrap"></div>
+
+  </div>
+
+  <!-- ORDER PANEL -->
+  <div class="order-panel">
+    <div class="order-panel-title">
+      Your Order
+      <span class="cart-count" id="cartCount">0 items</span>
+    </div>
+
+    <div id="orderPanelContent">
+      <div class="cart-empty" id="cartEmpty">
+        <div class="cart-empty-icon">🛍</div>
+        <div class="cart-empty-text">Your basket is empty</div>
+      </div>
+
+      <div class="cart-items" id="cartItems" style="display:none"></div>
+
+      <div class="order-totals" id="orderTotals" style="display:none">
+        <div class="ot-row"><span>Subtotal</span><span id="otSubtotal">$0.00</span></div>
+        <div class="ot-row"><span>Delivery fee</span><span id="otDelivery">$0.00</span></div>
+        <div class="ot-row total"><span>Total</span><span id="otTotal">$0.00</span></div>
+      </div>
+
+      <div id="deliveryFormWrap" style="display:none">
+        <div class="delivery-form">
+          <div class="df-row">
+            <div class="df-group" id="dfFirstGroup">
+              <label class="df-label">First Name</label>
+              <input class="df-input" id="dfFirst" placeholder="Ada" />
+              <div class="df-error">Required.</div>
+            </div>
+            <div class="df-group" id="dfLastGroup">
+              <label class="df-label">Last Name</label>
+              <input class="df-input" id="dfLast" placeholder="Lovelace" />
+              <div class="df-error">Required.</div>
+            </div>
+          </div>
+          <div class="df-group" id="dfEmailGroup">
+            <label class="df-label">Email</label>
+            <input class="df-input" id="dfEmail" type="email" placeholder="ada@example.com" />
+            <div class="df-error">Enter a valid email.</div>
+          </div>
+          <div class="df-group" id="dfPhoneGroup">
+            <label class="df-label">Phone</label>
+            <input class="df-input" id="dfPhone" type="tel" placeholder="+44 7700 900000" />
+            <div class="df-error">Required.</div>
+          </div>
+          <div class="df-group" id="dfAddressGroup">
+            <label class="df-label">Delivery Address</label>
+            <input class="df-input" id="dfAddress" placeholder="14 Harmony Lane" />
+            <div class="df-error">Required.</div>
+          </div>
+          <div class="df-row">
+            <div class="df-group" id="dfCityGroup">
+              <label class="df-label">City</label>
+              <input class="df-input" id="dfCity" placeholder="London" />
+              <div class="df-error">Required.</div>
+            </div>
+            <div class="df-group" id="dfPostcodeGroup">
+              <label class="df-label">Postcode</label>
+              <input class="df-input" id="dfPostcode" placeholder="EC1A 1BB" />
+              <div class="df-error">Required.</div>
+            </div>
+          </div>
+          <div class="df-group">
+            <label class="df-label">Preferred Delivery Time</label>
+            <select class="time-select" id="dfTime">
+              <option value="">ASAP (30–45 min)</option>
+              <option value="30">In 30 minutes</option>
+              <option value="45">In 45 minutes</option>
+              <option value="60">In 1 hour</option>
+              <option value="90">In 1.5 hours</option>
+              <option value="120">In 2 hours</option>
+            </select>
+          </div>
+          <div class="df-group">
+            <label class="df-label">Delivery Notes (optional)</label>
+            <input class="df-input" id="dfNotes" placeholder="Buzzer code, floor number, leave at door…" />
+          </div>
+          <button class="order-btn" id="placeOrderBtn">Place Order</button>
+          <p class="min-order-note">Minimum order £8.00 · Free delivery over £20</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order success -->
+    <div class="order-success" id="orderSuccess">
+      <div class="os-icon">✓</div>
+      <div class="os-title">Order placed!</div>
+      <div class="os-ref" id="osRef">Ref: BB-D-000000</div>
+      <p class="os-eta">Your order is being prepared.<br/>Estimated arrival: <strong id="osEta">35–45 min</strong></p>
+      <button onclick="resetOrder()" style="margin-top:.8rem;background:none;border:1px solid var(--border);color:rgba(245,240,235,.5);font-family:'Montserrat',sans-serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:.7rem 1.4rem;cursor:pointer;">Order Again</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- DELIVERY ZONES -->
+<div class="zones-band reveal">
+  <div class="section-header">
+    <span class="section-label">Where We Deliver</span>
+    <h2 class="section-title">Delivery zones</h2>
+  </div>
+  <div class="zones-grid" id="zonesGrid"></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <a href="home.html" class="nav-logo">Brew & Beats</a>
+    <p>Where every cup tells a story and every song stays with you.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Navigate</h4>
+    <ul>
+      <li><a href="home.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="calendar.html">Events</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="delivery.html">Delivery</a></li>
+      <li><a href="reservation.html">Reserve</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Delivery Hours</h4>
+    <ul>
+      <li>Mon – Fri: 8am – 9pm</li>
+      <li>Saturday: 9am – 10pm</li>
+      <li>Sunday: 10am – 8pm</li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Support</h4>
+    <ul>
+      <li><a href="mailto:hello@brewandbeats.co">hello@brewandbeats.co</a></li>
+      <li>+44 20 7946 0342</li>
+      <li>14 Harmony Lane, EC1A 1BB</li>
+    </ul>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 Brew & Beats Cafe. All rights reserved.</p>
+    <p>Crafted with ♥ and espresso</p>
+  </div>
+</footer>
+
+<script>
+// ── Menu Data ──
+const deliveryMenu = [
+  // coffee
+  { id:'c1', cat:'coffee', name:'Flat White', desc:'Double ristretto, velvety milk. The house favourite.', price:360 },
+  { id:'c2', cat:'coffee', name:'Oat Latte', desc:'Smooth espresso with steamed oat milk.', price:400 },
+  { id:'c3', cat:'coffee', name:'Cappuccino', desc:'Espresso, steamed milk, thick foam. Classic.', price:360 },
+  { id:'c4', cat:'coffee', name:'Beats Cold Brew (500ml)', desc:'Signature 18-hour cold brew in a sealed bottle.', price:550 },
+  { id:'c5', cat:'coffee', name:'Filter Coffee (Pot)', desc:'Single-origin filter, enough for two. Ask for today\'s origin.', price:680 },
+  { id:'c6', cat:'coffee', name:'Iced Oat Latte', desc:'Two shots over ice with oat milk. Sealed for travel.', price:450 },
+  // drinks
+  { id:'d1', cat:'drinks', name:'Matcha Latte', desc:'Ceremonial grade matcha with oat milk.', price:450 },
+  { id:'d2', cat:'drinks', name:'Chai Latte', desc:'House chai concentrate with steamed milk.', price:420 },
+  { id:'d3', cat:'drinks', name:'Fresh Lemonade (500ml)', desc:'Squeezed to order, mint, still or sparkling.', price:400 },
+  { id:'d4', cat:'drinks', name:'Iced Matcha', desc:'Matcha shaken with oat milk over ice.', price:480 },
+  // food
+  { id:'f1', cat:'food', name:'Avocado Toast', desc:'Smashed avo on sourdough, chilli flakes, microgreens.', price:950 },
+  { id:'f2', cat:'food', name:'Smoked Salmon Bagel', desc:'Cream cheese, capers, dill. Sealed fresh.', price:1050 },
+  { id:'f3', cat:'food', name:'Halloumi Wrap', desc:'Grilled halloumi, roasted peppers, hummus, rocket.', price:980 },
+  { id:'f4', cat:'food', name:'Chicken Pesto Panini', desc:'Slow-roasted chicken, mozzarella, basil pesto.', price:1000 },
+  { id:'f5', cat:'food', name:'Mushroom Crostini', desc:'Wild mushrooms, thyme, garlic on sourdough.', price:850 },
+  // bites
+  { id:'b1', cat:'bites', name:'Almond Croissant', desc:'Homemade almond cream, icing sugar. Still warm.', price:380 },
+  { id:'b2', cat:'bites', name:'Banana Bread (slice)', desc:'Walnuts, brown butter glaze. A house classic.', price:420 },
+  { id:'b3', cat:'bites', name:'Chocolate Brownie', desc:'Dense, fudgy, intensely chocolatey.', price:420 },
+  { id:'b4', cat:'bites', name:'Cardamom Bun', desc:'Scandinavian-style, pearl sugar crown.', price:400 },
+  { id:'b5', cat:'bites', name:'Lemon Poppy Seed Cake', desc:'Zesty, tender, lemon glaze.', price:450 },
+  // bundles
+  { id:'bu1', cat:'bundles', name:'Morning Duo', desc:'Any 2 coffees + 2 sweet bites of your choice.', price:1400 },
+  { id:'bu2', cat:'bundles', name:'Work From Home Box', desc:'Cold brew pot, oat latte, avocado toast, 2 bites.', price:2200 },
+  { id:'bu3', cat:'bundles', name:'Sharing Pastry Box', desc:'6 assorted pastries and sweet bites, freshly baked.', price:1950 },
+  { id:'bu4', cat:'bundles', name:'Coffee Lovers Pack', desc:'Cold brew bottle + filter coffee pot + 2 flat whites.', price:1800 },
+];
+
+// ── Delivery Zones ──
+const zones = [
+  { name: 'EC1 — Clerkenwell', fee: 'Free', eta: '25–35 min', note: 'Our home zone' },
+  { name: 'EC2 — City', fee: '$150', eta: '30–40 min', note: 'Free over $200' },
+  { name: 'N1 — Islington', fee: '$150', eta: '35–45 min', note: 'Free over $250' },
+  { name: 'WC1 — Bloomsbury', fee: '$200', eta: '35–50 min', note: 'Free over $300' },
+  { name: 'E1 — Whitechapel', fee: '$200', eta: '40–55 min', note: 'Free over $300' },
+  { name: 'WC2 — Covent Garden', fee: '$250', eta: '40–55 min', note: 'Free over $350' },
+];
+
+document.getElementById('zonesGrid').innerHTML = zones.map(z => `
+  <div class="zone-card">
+    <div class="zone-name">${z.name}</div>
+    <div class="zone-fee">${z.fee} delivery</div>
+    <div class="zone-eta">Est. ${z.eta}</div>
+    <div class="zone-free-note">${z.note}</div>
+  </div>`).join('');
+
+// ── Cart State ──
+let cart = {}; // id -> { item, qty }
+let deliveryFee = 1.50;
+
+function cartTotal() { return Object.values(cart).reduce((s, e) => s + e.item.price * e.qty, 0); }
+function cartItemCount() { return Object.values(cart).reduce((s, e) => s + e.qty, 0); }
+
+function addToCart(id) {
+  const item = deliveryMenu.find(i => i.id === id);
+  if (!item) return;
+  if (cart[id]) cart[id].qty++;
+  else cart[id] = { item, qty: 1 };
+  updateCartUI();
+  updateAddBtns();
+}
+
+function changeQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty += delta;
+  if (cart[id].qty <= 0) delete cart[id];
+  updateCartUI();
+  updateAddBtns();
+}
+
+function updateAddBtns() {
+  document.querySelectorAll('.di-add').forEach(btn => {
+    const id = btn.dataset.id;
+    btn.classList.toggle('in-cart', !!cart[id]);
+    btn.textContent = cart[id] ? '✓' : '+';
+  });
+}
+
+function updateCartUI() {
+  const count = cartItemCount();
+  const subtotal = cartTotal();
+  const fee = count > 0 ? deliveryFee : 0;
+  const total = subtotal + fee;
+
+  document.getElementById('cartCount').textContent = count + ' item' + (count !== 1 ? 's' : '');
+  document.getElementById('cartEmpty').style.display = count === 0 ? 'block' : 'none';
+  document.getElementById('cartItems').style.display = count === 0 ? 'none' : 'flex';
+  document.getElementById('orderTotals').style.display = count === 0 ? 'none' : 'block';
+  document.getElementById('deliveryFormWrap').style.display = count === 0 ? 'none' : 'block';
+
+  // Render cart items
+  document.getElementById('cartItems').innerHTML = Object.entries(cart).map(([id, e]) => `
+    <div class="cart-item">
+      <div class="ci-name">${e.item.name}</div>
+      <div class="ci-qty">
+        <button class="ci-qty-btn" onclick="changeQty('${id}', -1)">−</button>
+        <div class="ci-qty-num">${e.qty}</div>
+        <button class="ci-qty-btn" onclick="changeQty('${id}', 1)">+</button>
+      </div>
+      <div class="ci-price">$${(e.item.price * e.qty).toFixed(2)}</div>
+    </div>`).join('');
+
+  document.getElementById('otSubtotal').textContent = '$' + subtotal.toFixed(2);
+  document.getElementById('otDelivery').textContent = fee === 0 ? 'Free' : '$' + fee.toFixed(2);
+  document.getElementById('otTotal').textContent = '$' + total.toFixed(2);
+
+  // Disable place order btn if below min
+  const btn = document.getElementById('placeOrderBtn');
+  if (btn) btn.disabled = subtotal < 8;
+}
+
+// ── Render Menu ──
+function renderMenu(cat) {
+  const sections = cat === 'all'
+    ? ['coffee','drinks','food','bites','bundles']
+    : [cat];
+  const catNames = { coffee:'Coffee', drinks:'Tea & Drinks', food:'Savoury', bites:'Sweet Bites', bundles:'Bundles & Deals' };
+
+  document.getElementById('deliveryMenuWrap').innerHTML = sections.map(c => {
+    const items = deliveryMenu.filter(i => i.cat === c);
+    return `<div class="menu-section-title">${catNames[c]}</div>
+    <div class="delivery-items">
+      ${items.map(item => `
+        <div class="delivery-item">
+          <div class="di-info">
+            <div class="di-name">${item.name}</div>
+            <div class="di-desc">${item.desc}</div>
+          </div>
+          <div class="di-price">$${item.price.toFixed(2)}</div>
+          <button class="di-add" data-id="${item.id}" onclick="addToCart('${item.id}')">+</button>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+
+  updateAddBtns();
+}
+
+// ── Category tabs ──
+document.querySelectorAll('.cat-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMenu(btn.dataset.cat);
+  });
+});
+
+// ── Postcode check ──
+const deliverableAreas = ['EC','N1','WC','E1','E2'];
+document.getElementById('postcodeBtn').addEventListener('click', () => {
+  const val = document.getElementById('postcodeInput').value.trim().toUpperCase();
+  const msg = document.getElementById('postcodeMsg');
+  if (!val) return;
+  const delivers = deliverableAreas.some(a => val.startsWith(a));
+  msg.className = 'postcode-msg ' + (delivers ? 'ok' : 'fail');
+  if (delivers) {
+    deliveryFee = val.startsWith('EC1') ? 0 : val.startsWith('EC') ? 1.50 : 2.00;
+    msg.textContent = `✓ Great news! We deliver to ${val}. Delivery fee: ${deliveryFee === 0 ? 'Free' : '$' + deliveryFee.toFixed(2)}`;
+    document.getElementById('dfPostcode').value = val;
+    updateCartUI();
+  } else {
+    msg.textContent = `Sorry, we don't currently deliver to ${val}. Check our zones below.`;
+  }
+});
+
+document.getElementById('postcodeInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('postcodeBtn').click();
+});
+
+// ── Place Order ──
+document.getElementById('placeOrderBtn').addEventListener('click', () => {
+  let ok = true;
+  const fields = [
+    { el: document.getElementById('dfFirst'),   g: 'dfFirstGroup',   check: v => v.trim() },
+    { el: document.getElementById('dfLast'),    g: 'dfLastGroup',    check: v => v.trim() },
+    { el: document.getElementById('dfEmail'),   g: 'dfEmailGroup',   check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+    { el: document.getElementById('dfPhone'),   g: 'dfPhoneGroup',   check: v => v.trim() },
+    { el: document.getElementById('dfAddress'), g: 'dfAddressGroup', check: v => v.trim() },
+    { el: document.getElementById('dfCity'),    g: 'dfCityGroup',    check: v => v.trim() },
+    { el: document.getElementById('dfPostcode'),g: 'dfPostcodeGroup',check: v => v.trim() },
+  ];
+  fields.forEach(({ el, g, check }) => {
+    const grp = document.getElementById(g);
+    if (!check(el.value)) { grp.classList.add('error'); ok = false; }
+    else grp.classList.remove('error');
+  });
+  if (!ok) return;
+
+  const btn = document.getElementById('placeOrderBtn');
+  btn.disabled = true; btn.textContent = 'Placing order…';
+
+  setTimeout(() => {
+    const ref = 'BB-D-' + Math.floor(100000 + Math.random() * 900000);
+    document.getElementById('osRef').textContent = 'Ref: ' + ref;
+    document.getElementById('osEta').textContent = '35–45 min';
+    document.getElementById('orderPanelContent').style.display = 'none';
+    document.getElementById('orderSuccess').classList.add('show');
+  }, 1400);
+});
+
+function resetOrder() {
+  cart = {};
+  document.getElementById('orderPanelContent').style.display = 'block';
+  document.getElementById('orderSuccess').classList.remove('show');
+  document.getElementById('placeOrderBtn').disabled = false;
+  document.getElementById('placeOrderBtn').textContent = 'Place Order';
+  updateCartUI();
+  updateAddBtns();
+}
+
+// ── Scroll reveal ──
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('visible'); revealObs.unobserve(en.target); } });
+}, { threshold: 0.07 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// ── Hamburger ──
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => {
+  const open = mobileMenu.classList.toggle('open');
+  hamburger.classList.toggle('open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => {
+  mobileMenu.classList.remove('open'); hamburger.classList.remove('open'); document.body.style.overflow = '';
+}));
+
+// ── Init ──
+renderMenu('all');
+updateCartUI();
+</script>
+</body>
+</html>

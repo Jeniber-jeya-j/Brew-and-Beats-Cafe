@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(perl -i -pe 's/£\\(\\\\d+\\)\\\\.\\(\\\\d{2}\\)/sprintf\\(\"\"₹%d\"\", $1*100+$2\\)/ge; s/£\\(\\\\d+\\)\\\\b/sprintf\\(\"\"₹%d\"\", $1*100\\)/ge' home.html menu.html calendar.html about.html delivery.html contact.html reservation.html)"
+    ]
+  }
+}
